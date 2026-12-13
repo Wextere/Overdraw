@@ -1,0 +1,518 @@
+script: "/main/main_gui_script.gui_script"
+fonts {
+  name: "default"
+  font: "/builtins/fonts/default.font"
+}
+fonts {
+  name: "pixel"
+  font: "/assets/fonts/pixel.font"
+}
+textures {
+  name: "main"
+  texture: "/main/main.atlas"
+}
+nodes {
+  position {
+    x: 541.0
+    y: 115.0
+  }
+  scale {
+    x: 0.854212
+    y: 0.809229
+    z: 1.88
+  }
+  type: TYPE_BOX
+  texture: "main/hit"
+  id: "hit"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+  enabled: false
+}
+nodes {
+  position {
+    x: 1003.0
+    y: 112.0
+  }
+  scale {
+    x: 0.854212
+    y: 0.809229
+    z: 1.88
+  }
+  type: TYPE_BOX
+  texture: "main/stand"
+  id: "stand"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+  enabled: false
+}
+nodes {
+  position {
+    x: 170.0
+    y: 360.0
+  }
+  scale {
+    z: 1.88
+  }
+  type: TYPE_BOX
+  texture: "main/side_bar"
+  id: "info_box"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+  enabled: false
+}
+nodes {
+  position {
+    x: 82.0
+    y: -42.473373
+    z: 0.1
+  }
+  scale {
+    x: 1.755304
+    y: 1.903912
+  }
+  size {
+    x: 200.0
+    y: 100.0
+  }
+  color {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+  }
+  type: TYPE_TEXT
+  text: "0"
+  font: "default"
+  id: "points"
+  parent: "info_box"
+  inherit_alpha: true
+  alpha: 0.87
+}
+nodes {
+  position {
+    x: 82.0
+    y: 12.061749
+    z: 0.1
+  }
+  scale {
+    x: 1.755304
+    y: 1.903912
+  }
+  size {
+    x: 200.0
+    y: 100.0
+  }
+  color {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+  }
+  type: TYPE_TEXT
+  text: "0"
+  font: "default"
+  id: "dealer_points"
+  parent: "info_box"
+  inherit_alpha: true
+  alpha: 0.87
+}
+nodes {
+  position {
+    x: 82.0
+    y: 68.567345
+    z: 0.1
+  }
+  scale {
+    x: 1.755304
+    y: 1.903912
+  }
+  size {
+    x: 200.0
+    y: 100.0
+  }
+  color {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+  }
+  type: TYPE_TEXT
+  text: "21"
+  font: "default"
+  id: "target_points"
+  parent: "info_box"
+  inherit_alpha: true
+  alpha: 0.87
+}
+nodes {
+  position {
+    x: -148.0
+    y: -125.12215
+    z: 0.1
+  }
+  scale {
+    x: 1.672151
+    y: 1.731449
+  }
+  size {
+    x: 200.0
+    y: 100.0
+  }
+  color {
+    x: 0.0
+    y: 0.5019608
+    z: 0.0
+  }
+  type: TYPE_TEXT
+  text: "CHPS\n"
+  ""
+  font: "pixel"
+  id: "status"
+  pivot: PIVOT_W
+  parent: "info_box"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 84.0
+    y: 216.79776
+    z: 0.1
+  }
+  scale {
+    x: 1.755304
+    y: 1.903912
+  }
+  size {
+    x: 200.0
+    y: 100.0
+  }
+  color {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+  }
+  type: TYPE_TEXT
+  text: "1/3"
+  font: "default"
+  id: "hand"
+  parent: "info_box"
+  inherit_alpha: true
+  alpha: 0.87
+}
+nodes {
+  position {
+    x: 73.0
+    y: 141.23244
+    z: 0.1
+  }
+  scale {
+    x: 1.755304
+    y: 1.903912
+  }
+  size {
+    x: 200.0
+    y: 100.0
+  }
+  color {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+  }
+  type: TYPE_TEXT
+  text: "0/100"
+  font: "default"
+  id: "score"
+  parent: "info_box"
+  inherit_alpha: true
+  alpha: 0.87
+}
+nodes {
+  position {
+    x: 84.0
+    y: 273.41635
+    z: 0.1
+  }
+  scale {
+    x: 1.755304
+    y: 1.903912
+  }
+  size {
+    x: 200.0
+    y: 100.0
+  }
+  color {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+  }
+  type: TYPE_TEXT
+  text: "1/11"
+  font: "default"
+  id: "bout"
+  parent: "info_box"
+  inherit_alpha: true
+  alpha: 0.87
+}
+nodes {
+  position {
+    x: -72.0
+    y: -264.0
+  }
+  rotation {
+    z: 47.546
+  }
+  scale {
+    x: 0.854212
+    y: 0.809229
+    z: 1.88
+  }
+  type: TYPE_BOX
+  texture: "main/crank"
+  id: "crank"
+  parent: "info_box"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+}
+nodes {
+  position {
+    x: 640.0
+    y: 1091.0
+  }
+  scale {
+    z: 1.88
+  }
+  type: TYPE_BOX
+  texture: "main/game_over"
+  id: "game_over_screen"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+  enabled: false
+}
+nodes {
+  position {
+    y: 54.526627
+    z: 0.1
+  }
+  scale {
+    x: 2.608503
+    y: 2.737904
+  }
+  size {
+    x: 200.0
+    y: 100.0
+  }
+  type: TYPE_TEXT
+  text: "Reached Bout : 1"
+  font: "default"
+  id: "max_bout"
+  parent: "game_over_screen"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    y: -15.473373
+    z: 0.1
+  }
+  scale {
+    x: 2.608503
+    y: 2.737904
+  }
+  size {
+    x: 200.0
+    y: 100.0
+  }
+  type: TYPE_TEXT
+  text: "Best Hand : 0"
+  font: "default"
+  id: "max_hand"
+  parent: "game_over_screen"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    y: -217.0
+  }
+  scale {
+    z: 1.88
+  }
+  type: TYPE_BOX
+  texture: "main/try_again"
+  id: "try_again"
+  parent: "game_over_screen"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+}
+nodes {
+  position {
+    x: 808.0
+    y: 110.0
+  }
+  scale {
+    z: 1.88
+  }
+  type: TYPE_BOX
+  texture: "main/next_bout"
+  id: "next_bout"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+  enabled: false
+}
+nodes {
+  position {
+    x: 640.0
+    y: 360.0
+    z: 0.1
+  }
+  scale {
+    x: 1.0E-6
+    y: 1.0E-6
+  }
+  type: TYPE_BOX
+  texture: "main/transition"
+  id: "transition"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+}
+nodes {
+  position {
+    x: 640.0
+    y: 1091.0
+  }
+  scale {
+    z: 1.88
+  }
+  type: TYPE_BOX
+  texture: "main/victory"
+  id: "victory_screen"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+  enabled: false
+}
+nodes {
+  position {
+    x: 650.0
+    y: 83.0
+  }
+  scale {
+    z: 1.88
+  }
+  type: TYPE_BOX
+  texture: "main/play"
+  id: "play"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+}
+nodes {
+  position {
+    x: -328.0
+    y: 353.0
+  }
+  scale {
+    x: 3.318859
+    y: 10.0
+  }
+  size {
+    x: 200.0
+    y: 100.0
+  }
+  color {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+  }
+  type: TYPE_BOX
+  id: "box"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+}
+nodes {
+  position {
+    x: 1607.0
+    y: 353.0
+  }
+  scale {
+    x: 3.318859
+    y: 10.0
+  }
+  size {
+    x: 200.0
+    y: 100.0
+  }
+  color {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+  }
+  type: TYPE_BOX
+  id: "box1"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+}
+nodes {
+  position {
+    x: -328.0
+    y: 353.0
+  }
+  scale {
+    x: 3.318859
+    y: 10.0
+  }
+  size {
+    x: 200.0
+    y: 100.0
+  }
+  color {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+  }
+  type: TYPE_BOX
+  id: "box2"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+}
+nodes {
+  position {
+    x: 542.0
+    y: 1224.0
+  }
+  scale {
+    x: 22.034063
+    y: 10.0
+  }
+  size {
+    x: 200.0
+    y: 100.0
+  }
+  color {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+  }
+  type: TYPE_BOX
+  id: "box3"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+}
+nodes {
+  position {
+    x: 542.0
+    y: -499.0
+  }
+  scale {
+    x: 22.034063
+    y: 10.0
+  }
+  size {
+    x: 200.0
+    y: 100.0
+  }
+  color {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+  }
+  type: TYPE_BOX
+  id: "box4"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+}
+material: "/builtins/materials/gui.material"
+adjust_reference: ADJUST_REFERENCE_PARENT

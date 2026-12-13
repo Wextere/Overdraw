@@ -1,0 +1,59 @@
+images {
+  image: "/assets/images/logo.png"
+}
+images {
+  image: "/builtins/graphics/particle_blob.png"
+}
+images {
+  image: "/assets/images/shop_background.png"
+}
+images {
+  image: "/assets/images/main_background.png"
+}
+images {
+  image: "/assets/images/table.png"
+}
+images {
+  image: "/assets/images/plant.png"
+}
+images {
+  image: "/assets/images/chandelier.png"
+}
+images {
+  image: "/assets/images/side_bar.png"
+}
+images {
+  image: "/assets/images/hit.png"
+}
+images {
+  image: "/assets/images/stand.png"
+}
+images {
+  image: "/assets/images/crank.png"
+  pivot_x: 0.45
+}
+images {
+  image: "/assets/images/next_bout.png"
+}
+images {
+  image: "/assets/images/cards/back.png"
+}
+images {
+  image: "/assets/images/game_over.png"
+}
+images {
+  image: "/assets/images/try_again.png"
+}
+images {
+  image: "/assets/images/victory.png"
+}
+images {
+  image: "/assets/images/menu_background.png"
+}
+images {
+  image: "/assets/images/play.png"
+}
+images {
+  image: "/assets/images/transition.png"
+}
+extrude_borders: 2

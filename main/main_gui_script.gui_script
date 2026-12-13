@@ -1,0 +1,199 @@
+function init(self)
+	msg.post(".", "acquire_input_focus")
+	self.dragging = false
+	self.last_blitz = 1
+	ActionUIVisible = false
+end
+
+local function showButtons()
+	local hit_button = gui.get_node("hit")
+	local stand_button = gui.get_node("stand")
+
+	gui.set_enabled(hit_button, true)
+	gui.set_enabled(stand_button, true)
+end	
+
+local function hideButtons()
+	local hit_button = gui.get_node("hit")
+	local stand_button = gui.get_node("stand")
+
+	gui.set_enabled(hit_button, false)
+	gui.set_enabled(stand_button, false)
+end	
+
+function update(self, dt)
+	local target_points = gui.get_node("target_points")
+	local your_points = gui.get_node("points")
+	local dealer_points = gui.get_node("dealer_points")
+	local score = gui.get_node("score")
+	local hand = gui.get_node("hand")
+	local bout = gui.get_node("bout")
+	local status = gui.get_node("status")
+	
+	gui.set_text(target_points, TargetPoints)
+	gui.set_text(your_points, Points)
+	gui.set_text(dealer_points, PointsDealer)
+	gui.set_text(score, Score.."/"..Quota)
+	gui.set_text(hand, Hand.."/"..MaxHands)
+	gui.set_text(bout, Bout.."/"..TotalBouts)
+
+
+	local score_mult = ScoreMultiplier 
+	local point_mult = PointMultiplier
+
+	if BlitzLevel == 2 then
+		point_mult = 1.2
+		score_mult = ScoreMultiplier + 0.2
+	elseif BlitzLevel == 3 then
+		point_mult = 1.5
+		score_mult = ScoreMultiplier + 0.5
+	elseif BlitzLevel == 4 then
+		point_mult = 2
+		score_mult = ScoreMultiplier + 1
+	elseif BlitzLevel == 5 then
+		point_mult = 2.5
+		score_mult = ScoreMultiplier + 1.5
+	elseif BlitzLevel == 6 then
+		point_mult = 3
+		score_mult = ScoreMultiplier + 2.5
+	elseif BlitzLevel == 7 then
+		point_mult = 4
+		score_mult = ScoreMultiplier + 3
+	else
+		point_mult = 1
+	end		
+
+	gui.set_text(status, "CHPS:X"..score_mult)
+	if point_mult > 1 then 
+		gui.set_text(status, "PTS:X"..point_mult.." CHPS:X"..score_mult )
+	end	
+	if point_mult > 1 then 
+		gui.animate(status, 'color', vmath.vector4(0, 1, 0, 1), gui.EASING_OUTCUBIC, 0.1)
+	else
+		gui.animate(status, 'color', vmath.vector4(0, 128/255, 0, 1), gui.EASING_OUTCUBIC, 0.1)
+	end		
+end
+
+function on_message(self, message_id, message, sender)
+
+	local status = gui.get_node("status")
+	local next_bout_button = gui.get_node("next_bout")
+	local crank = gui.get_node("crank")
+	local card =  gui.get_node("transition")
+	local victory_screen = gui.get_node("victory_screen")
+	
+	if message_id == hash("victory") then		
+		GameOver = true
+		gui.set_enabled(victory_screen, true)
+		gui.set_position(victory_screen, vmath.vector3(640,360,0))	
+		gui.set_alpha(victory_screen, 0)
+		gui.animate(victory_screen, "color.w", 1, gui.EASING_OUTQUAD, 0.5)
+	elseif message_id == hash("show_gui") then		
+		showButtons()
+		ActionUIVisible = true
+	elseif message_id == hash("hide_gui") then		
+		hideButtons()
+		ActionUIVisible = false
+	elseif message_id == hash("blackjack") then		
+		gui.set_text(status, "Blackjack!")
+	elseif message_id == hash("loss") then		
+		gui.set_text(status, "The dealer wins.")
+	elseif message_id == hash("victory") then		
+		gui.set_text(status, "You win.")
+	elseif message_id == hash("busted") then		
+		gui.set_text(status, "You busted.")
+	elseif message_id == hash("game_over") then		
+		GameOver = true
+		local game_over_screen = gui.get_node("game_over_screen")
+		local max_bout =  gui.get_node("max_bout")
+		local max_hand =  gui.get_node("max_hand")
+		gui.set_text(max_bout, 'Reached Bout : '..Bout)
+		gui.set_text(max_hand, 'Best Hand : '..BestHand)
+		gui.set_enabled(game_over_screen, true)
+		gui.set_position(game_over_screen, vmath.vector3(640,360,0))	
+		gui.set_alpha(game_over_screen, 0)
+		gui.animate(game_over_screen, "color.w", 1, gui.EASING_OUTQUAD, 0.5)
+	elseif message_id == hash("shop") then		
+		gui.set_enabled(next_bout_button, true)
+	elseif message_id == hash("hand_end") then		
+		gui.animate(crank, "rotation", vmath.vector3(0, 0, 0.4), gui.EASING_INOUTQUINT, 0.8)
+	elseif message_id == hash("transition") then		
+		gui.set_enabled(card, true)
+		gui.set_scale(card, vmath.vector3(0, 0, 1))
+		gui.animate(card, "scale", vmath.vector3(2, 2, 1), gui.EASING_INOUTQUINT, 0.8)
+		gui.animate(card, "rotation", vmath.vector3(0, 0,0.71), gui.EASING_LINEAR, 0.5)
+		timer.delay(0.85, false, function ()
+			gui.animate(card, "scale", vmath.vector3(0, 0, 1), gui.EASING_INOUTQUINT, 0.8)
+			gui.animate(card, "rotation", vmath.vector3(0, 0,-0.7), gui.EASING_INCIRC, 0.6)
+		end)
+	elseif message_id == hash("start") then		
+		gui.set_enabled(gui.get_node("game_over_screen"), false)
+	end
+end
+
+function on_input(self, action_id, action)
+	if action_id == hash("touch") and action.pressed then
+
+		local x = action.x
+		local y = action.y
+
+		local hit_button = gui.get_node("hit")
+		local stand_button = gui.get_node("stand")
+		local next_bout_button = gui.get_node("next_bout")
+		local try_again_button = gui.get_node("try_again")
+		local play_button = gui.get_node("play")
+		local crank = gui.get_node("crank")
+		local side_bar = gui.get_node("info_box")
+
+		if 	ActionUIVisible then 
+			if gui.pick_node(hit_button, x, y) then
+				msg.post("/go#main", "hit")
+				hideButtons()
+			elseif gui.pick_node(stand_button, x, y) then
+				msg.post("/go#main", "stand")
+				hideButtons()
+			elseif gui.pick_node(next_bout_button, x, y) and InShop then
+				msg.post("/go#main", "leave_shop")
+				gui.set_enabled(next_bout_button, false)
+			elseif gui.pick_node(try_again_button, x, y) and GameOver then
+				msg.post("/go#main", "try_again")
+				GameOver = false
+			end
+		end
+		if gui.pick_node(play_button, x, y) and Menu then
+			msg.post("/go#main", "play")
+			gui.animate(play_button, "position", vmath.vector3(650.0, -100,0), gui.EASING_INEXPO, 0.5)
+			gui.set_enabled(side_bar, true)
+			local pos = gui.get(side_bar, "position")
+			gui.set_position(side_bar, vmath.vector3(pos.x-400,pos.y,pos.z))
+			gui.animate(side_bar, 'position', pos, gui.EASING_INOUTCUBIC, 1)
+		end	
+		if gui.pick_node(crank, x, y) then	
+			if action.pressed then
+				self.dragging = true
+			end
+		end	
+	end
+	if action.released then
+		self.dragging = false
+	end		
+	local crank = gui.get_node("crank")
+	local crank_min_degree = -43.601 
+	local crank_max_degree = 47.546
+	local crank_snap_degree = (crank_max_degree - crank_min_degree) / 6
+	local crank_pos = gui.get_screen_position(crank)
+
+	
+	if self.dragging and InteractableUI and not GameOver then
+		local angle = math.deg(math.atan2(action.screen_y - crank_pos.y, action.screen_x - crank_pos.x))
+		angle = math.max(crank_min_degree, math.min(crank_max_degree, angle))
+		local step = math.floor((angle - crank_min_degree) / crank_snap_degree + 0.5)
+		angle = crank_min_degree + step * crank_snap_degree
+		gui.set_rotation(crank, vmath.vector3(0, 0, angle))
+		BlitzLevel = 7 - step
+		if self.last_blitz ~= BlitzLevel then
+			msg.post("/go#main", "knob_turn")
+		end	
+		self.last_blitz = BlitzLevel
+	end	
+end

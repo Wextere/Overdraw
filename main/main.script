@@ -1,0 +1,493 @@
+Deck = {
+	"2_of_clubs", "3_of_clubs", "4_of_clubs", "5_of_clubs",
+	"6_of_clubs", "7_of_clubs", "8_of_clubs", "9_of_clubs",
+	"10_of_clubs", "jack_of_clubs", "queen_of_clubs", "king_of_clubs", "ace_of_clubs",
+
+	"2_of_diamonds", "3_of_diamonds", "4_of_diamonds", "5_of_diamonds",
+	"6_of_diamonds", "7_of_diamonds", "8_of_diamonds", "9_of_diamonds",
+	"10_of_diamonds", "jack_of_diamonds", "queen_of_diamonds", "king_of_diamonds", "ace_of_diamonds",
+
+	"2_of_hearts", "3_of_hearts", "4_of_hearts", "5_of_hearts",
+	"6_of_hearts", "7_of_hearts", "8_of_hearts", "9_of_hearts",
+	"10_of_hearts", "jack_of_hearts", "queen_of_hearts", "king_of_hearts", "ace_of_hearts",
+
+	"2_of_spades", "3_of_spades", "4_of_spades", "5_of_spades",
+	"6_of_spades", "7_of_spades", "8_of_spades", "9_of_spades",
+	"10_of_spades", "jack_of_spades", "queen_of_spades", "king_of_spades", "ace_of_spades"
+}
+TargetPoints = 21
+Hand = 1 
+Quota = 150
+MaxHands = 3
+Score = 0
+Bout = 1
+TotalBouts = 7
+InShop = false
+CardDrawSpeed = 0.3
+BlitzLevel = 1
+ScoreMultiplier = 1
+PointMultiplier = 1
+BestHand = 0
+GameOver = false
+Menu = true
+ScoreMultiplier = 1
+PointMultiplier = 1
+BlitzLevel = 1
+
+ServedCards = 0
+Points = 0
+SoftAces = 0
+ServedCardsDealer = 0
+PointsDealer = 0
+SoftAcesDealer = 0
+DealerPlaying = false
+CardIds = {}
+Cards = {}
+HiddenCards = {}
+HiddenCardIds = {}
+HiddenCardOwnership = {}
+InteractableUI = true
+
+
+function serveHand()
+	ScoreMultiplier = 1
+	PointMultiplier = 1
+	BlitzLevel = 1
+	
+	ServedCards = 0
+	Points = 0
+	SoftAces = 0
+	ServedCardsDealer = 0
+	PointsDealer = 0
+	SoftAcesDealer = 0
+	DealerPlaying = false
+	CardIds = {}
+	Cards = {}
+	HiddenCards = {}
+	HiddenCardIds = {}
+	HiddenCardOwnership = {}
+	InteractableUI = true
+
+	timer.delay(CardDrawSpeed, false, function() 
+		getCard(true, true,true) 
+		timer.delay(CardDrawSpeed, false, function() 
+			getCard(true,false,true) 
+			timer.delay(CardDrawSpeed, false, function() 
+				getCard(false,false,true) 
+				msg.post("main:/gui#main_gui", "show_gui")
+			end)
+		end)
+	end)
+end
+
+function start(self)
+	msg.post("main:/gui#main_gui", "start")
+	TargetPoints = 21
+	Hand = 1 
+	Quota = 150
+	MaxHands = 3
+	Score = 0
+	Bout = 1
+	TotalBouts = 7
+	InShop = false
+	CardDrawSpeed = 0.3
+	BlitzLevel = 1
+	ScoreMultiplier = 1
+	PointMultiplier = 1
+	BestHand = 0
+	GameOver = false
+	Menu = false
+	MusicLayers = {"#music_-1","#music_1","#music_2","#music_3","#music_4","#music_5","#music_6","#music_7"}
+
+	math.randomseed(os.time())
+	serveHand()
+	timer.delay(0.1,false,startMusic)
+	self.last_blitz = 1
+end
+
+function menu()
+	local camera = "main:/camera"
+	local menu_pos = go.get_position("main:/menu")
+
+	sound.play('#music_0')
+end
+
+
+function shop()
+	local camera = "main:/camera"
+	local shop = "main:/shop"
+	local shop_pos = go.get_position(shop)
+	msg.post("main:/gui#main_gui", "transition")
+
+	timer.delay(0.5, false, function ()
+		go.set_position(shop_pos, camera)
+		msg.post("main:/gui#main_gui", "shop")
+		Bout = Bout + 1 
+		Quota = Quota + 50 * Bout
+		TargetPoints = TargetPoints + 5
+		Score = 0
+		Hand = 1
+		InShop = true
+		adjustMusic()
+	end)
+end	
+
+
+
+local function handEnd() --bars
+	msg.post("main:/gui#main_gui", "hand_end")
+	ScoreMultiplier = 1
+	PointMultiplier = 1
+	BlitzLevel = 1
+	for i, v in ipairs(CardIds) do 
+		local pos = go.get_position(v)
+		local deck = "main:/deck"
+		local deck_pos = go.get_position(deck)
+		deck_pos.z = pos.z
+		go.cancel_animations(v, 'position')
+		go.animate(v, "scale", go.PLAYBACK_ONCE_FORWARD, vmath.vector3(0, 0.3, 0.3), go.EASING_INOUTCIRC, 0.2, 0, function()
+			sprite.play_flipbook(msg.url(nil, v, "sprite"), 'back')
+			go.animate(v, "scale", go.PLAYBACK_ONCE_FORWARD, vmath.vector3(0.3, 0.3, 0.3), go.EASING_INOUTCIRC, 0.2)
+		end)
+		go.animate(v, "position", go.PLAYBACK_ONCE_FORWARD, deck_pos, go.EASING_INOUTCUBIC, (0.5+i*0.1), 0 ,function()
+			go.delete(v)
+		end)
+		timer.delay(0.05+(0.1/#CardIds+i*0.07), false, function ()
+		--	sound.play('#draw_'..math.random(1,3))
+			sound.play('#move_'..math.random(1,3))
+		end)
+	end	
+	for i, v in ipairs(Cards) do 
+		table.insert(Deck,  v)
+	end		
+	if Score >= Quota then
+		if Bout == TotalBouts then 
+			msg.post("main:/gui#main_gui", "victory")
+			for i, v in ipairs(MusicLayers) do
+				go.animate(msg.url(v), 'speed', go.PLAYBACK_ONCE_FORWARD, 0, go.EASING_INOUTCUBIC, 1)
+			end
+		else	
+			timer.delay(0.5, false, shop)
+		end
+	else
+		if Hand < MaxHands then
+			timer.delay(1, false, serveHand)
+			Hand = Hand + 1 
+		else
+			msg.post("main:/gui#main_gui", "game_over")
+			for i, v in ipairs(MusicLayers) do
+				go.animate(msg.url(v), 'speed', go.PLAYBACK_ONCE_FORWARD, 0, go.EASING_INOUTCUBIC, 1)
+			end
+		end		
+	end		
+end	
+
+
+function getCard(dealer,hidden,no_mult)
+	sound.play('#draw_'..math.random(1,3))
+	local random_card_id = math.random(1,#Deck)
+	local random_card = nil
+	for i, v in ipairs(Deck) do 
+		if i == random_card_id then
+			random_card = v
+			table.remove(Deck, i)
+			break
+		end	
+	end		
+	local card_factory = "#card_factory"
+	local new_card = factory.create(card_factory)
+	go.set_scale(vmath.vector3(0.3, 0.3, 0.3), new_card)
+	sprite.play_flipbook(msg.url(nil, new_card, "sprite"), hash('back'))
+	if not dealer then
+		go.set_position(vmath.vector3(500 + ServedCards * (135 * (0.95 ^ ServedCards)), 40, ServedCards * 0.01), new_card)
+
+		ServedCards = ServedCards + 1
+		if hidden then
+			sprite.play_flipbook(msg.url(nil, new_card, "sprite"), "back")
+			table.insert(HiddenCards, random_card)
+			table.insert(HiddenCardIds, new_card)
+			table.insert(HiddenCardOwnership, 1)
+		else	
+			scoreCard(random_card, 1,no_mult)
+		end
+		table.insert(CardIds, new_card)
+		table.insert(Cards, random_card)
+	else
+		go.set_position(vmath.vector3(500 + ServedCardsDealer * (135 * (0.95 ^ ServedCardsDealer)),270,ServedCards*0.01),new_card)
+
+		ServedCardsDealer = ServedCardsDealer + 1
+		if hidden then
+			sprite.play_flipbook(msg.url(nil, new_card, "sprite"), "back")
+			table.insert(HiddenCards, random_card)
+			table.insert(HiddenCardIds, new_card)
+			table.insert(HiddenCardOwnership, 2)
+		else	
+			scoreCard(random_card, 2,true)
+		end
+		table.insert(CardIds, new_card)
+		table.insert(Cards, random_card)
+	end	
+
+	local pos = go.get_position(new_card)
+	local deck = "main:/deck"
+	local deck_pos = go.get_position(deck)
+	deck_pos.z = pos.z
+	go.set_position(deck_pos, new_card)
+	
+	go.animate(new_card, "position", go.PLAYBACK_ONCE_FORWARD, pos, go.EASING_OUTEXPO, 1)
+	if not hidden then
+		go.animate(new_card, "scale", go.PLAYBACK_ONCE_FORWARD, vmath.vector3(0, 0.3, 0.3), go.EASING_INOUTCIRC, 0.2, 0, function()
+			sprite.play_flipbook(msg.url(nil, new_card, "sprite"), random_card)
+			go.animate(new_card, "scale", go.PLAYBACK_ONCE_FORWARD, vmath.vector3(0.3, 0.3, 0.3), go.EASING_INOUTCIRC, 0.2)
+		end)
+	end
+	
+	return random_card
+end	
+
+function DealerTurn()
+	InteractableUI = false
+	if DealerPlaying then return end
+	DealerPlaying = true
+	timer.delay(0.5, false, function()
+		for i, v in ipairs(HiddenCardIds) do 
+			for i2, v2 in ipairs(HiddenCards) do 
+				if i == i2 then
+					sound.play('#flip')
+					go.animate(v, "scale", go.PLAYBACK_ONCE_FORWARD, vmath.vector3(0, 0.3, 0.3), go.EASING_INOUTCIRC, 0.2, 0, function()
+						sprite.play_flipbook(msg.url(nil, v, "sprite"), v2)
+						go.animate(v, "scale", go.PLAYBACK_ONCE_FORWARD, vmath.vector3(0.3, 0.3, 0.3), go.EASING_INOUTCIRC, 0.2)
+						scoreCard(v2, 2,true)
+					end)
+				end
+			end	
+		end	
+		HiddenCards = {}
+		HiddenCardIds = {}
+		HiddenCardOwnership = {}
+		local function dealerPlay()
+			if PointsDealer <= TargetPoints - 5 and PointsDealer < Points and Points < TargetPoints then
+				getCard(true)
+				timer.delay(0.5, false, dealerPlay)
+			else
+				local score = 0
+				if Points > TargetPoints or Points < PointsDealer and PointsDealer <= TargetPoints then
+					msg.post("main:/gui#main_gui", "loss")
+				elseif Points == PointsDealer then
+					msg.post("main:/gui#main_gui", "draw")
+					score = 50 * ScoreMultiplier
+				else	
+					if Points == TargetPoints then 
+						score = 200 * ScoreMultiplier
+					else	
+						score =  100 * ScoreMultiplier
+					end
+				end	
+				if BestHand < score then 
+					BestHand = score
+				end	
+				Score = Score + score
+				handEnd()
+			end	
+		end
+		timer.delay(0.5, false, dealerPlay)
+	end)		
+end	
+
+function scoreCard(card, side, no_mult)
+	if not no_mult then
+		if BlitzLevel == 2 then
+			PointMultiplier = 1.2
+			ScoreMultiplier = ScoreMultiplier + 0.2
+		elseif BlitzLevel == 3 then
+			PointMultiplier = 1.5
+			ScoreMultiplier = ScoreMultiplier + 0.5
+		elseif BlitzLevel == 4 then
+			PointMultiplier = 2
+			ScoreMultiplier = ScoreMultiplier + 1
+		elseif BlitzLevel == 5 then
+			PointMultiplier = 2.5
+			ScoreMultiplier = ScoreMultiplier + 1.5
+		elseif BlitzLevel == 6 then
+			PointMultiplier = 3
+			ScoreMultiplier = ScoreMultiplier + 2.5
+		elseif BlitzLevel == 7 then
+			PointMultiplier = 4
+			ScoreMultiplier = ScoreMultiplier + 3
+		else
+			PointMultiplier = 1
+		end	
+	end
+	local rank = card:sub(1, 1)
+	local score = tonumber(rank)
+	if score == 1 or rank == "j" or rank == "q" or rank == "k" then 
+		score = 10
+	end	
+	if side == 1 then 
+		if rank == "a" then
+			if Points + 11 * PointMultiplier <= TargetPoints then
+				score = 11
+				SoftAces = SoftAces + 1
+			else
+				score = 1
+			end	
+		end
+		Points = math.floor(Points + (score * PointMultiplier))
+		while Points > TargetPoints and SoftAces > 0 do
+			Points = Points - 10
+			SoftAces = SoftAces - 1
+		end
+		if Points > TargetPoints then
+			msg.post("main:/gui#main_gui", "busted")
+			DealerTurn()
+		elseif Points == TargetPoints then
+			msg.post("main:/gui#main_gui", "blackjack")
+			DealerTurn()
+		end		
+	else
+		if rank == "a" then
+			score = 11
+			SoftAcesDealer = SoftAcesDealer + 1
+		end
+		PointsDealer = PointsDealer + score
+		while PointsDealer > TargetPoints and SoftAcesDealer > 0 do
+			PointsDealer = PointsDealer - 10
+			SoftAcesDealer = SoftAcesDealer - 1
+		end
+	end	
+end
+
+function on_message(self, message_id, message, sender)
+	if message_id == hash("hit") and not DealerPlaying then
+		getCard()
+		if Points < TargetPoints then
+			msg.post("main:/gui#main_gui", "show_gui")
+		end	
+	end
+	if message_id == hash("stand") then
+		DealerTurn()
+	end
+	if message_id == hash("leave_shop") then
+		local camera = "main:/camera"
+		local game = "main:/go"
+		local game_pos = go.get_position(game)
+
+		msg.post("main:/gui#main_gui", "transition")
+		timer.delay(1, false, function ()
+			InShop = false
+			adjustMusic()
+			timer.delay(0.5, false, serveHand)
+			go.set_position(game_pos, camera)
+		end)
+	end
+	if message_id == hash("knob_turn") then
+		sound.play("#knob")
+	end
+	if message_id == hash("try_again") then
+		msg.post("main:/gui#main_gui", "transition")
+		timer.delay(1,false, function ()
+			start(self)
+		end)
+	end
+	if message_id == hash("play") then
+		sound.stop("#music_0")
+		sound.play("#music_0.5")
+		local camera = "main:/camera"
+		local pos = go.get_position()
+		pos.x = pos.x + 60
+		pos.y = pos.y - 85
+		go.animate(camera, 'position', go.PLAYBACK_ONCE_FORWARD, pos, go.EASING_INEXPO, 0.7, 0, function ()
+			self.menu = true
+		end)
+		timer.delay(0.35, false, function ()
+			start(self)
+		end)
+		timer.delay(0.8, false, function ()
+			self.menu = false
+		end)
+	end
+end
+
+function adjustMusic()
+	local layer = '#music_'..BlitzLevel
+	local speed = 0.5
+	if InShop then
+		layer = '#music_-1'
+		speed = 1
+	end
+	if 	go.get('#music_-1', 'gain') > 0 then
+		speed = 1
+	end
+	for i, v in ipairs(MusicLayers) do
+		go.cancel_animations(v, "gain")
+		if v ~= layer then
+			go.animate(msg.url(v), 'gain', go.PLAYBACK_ONCE_FORWARD, 0, go.EASING_INOUTCUBIC, speed)
+		else
+			go.animate(msg.url(v), 'gain', go.PLAYBACK_ONCE_FORWARD, 3, go.EASING_INOUTCUBIC, speed)
+		end    
+	end
+end
+
+function startMusic()
+	for i, v in ipairs(MusicLayers) do
+		sound.stop(v)
+	end
+	for i, v in ipairs(MusicLayers) do
+		sound.play(v)
+		go.animate(msg.url(v), 'speed', go.PLAYBACK_ONCE_FORWARD, 1, go.EASING_INOUTCUBIC, 1)
+		sound.set_gain(v, 0)
+	end
+	sound.set_gain('#music_1', 2)
+	timer.delay(0,false,adjustMusic)
+end	
+
+
+function init(self)
+	msg.post(".", "acquire_input_focus")
+	self.menu = false
+	menu()
+end
+
+function update(self, dt)
+	if not Menu then
+		if self.last_blitz ~= BlitzLevel then 
+			adjustMusic()
+		end	
+		self.last_blitz = BlitzLevel
+	end
+end
+
+function on_input(self, action_id, action)
+	if action_id == hash("touch") and action.pressed then
+	end
+	if action_id == nil then
+		local clamp_y_top = 360
+		local clamp_y_bottom = 225
+		local clamp_x_left = 680
+		local clamp_x_right = 700
+
+		local camera = "main:/camera"
+		local cam = go.get_position(camera)
+
+		local new_x = action.x / 1280
+		local new_y = action.y / 720
+
+		local x = clamp_x_left + new_x * (clamp_x_right - clamp_x_left)
+		local y = clamp_y_bottom + new_y * (clamp_y_top - clamp_y_bottom)
+		if x > clamp_x_right then
+			x = clamp_x_right
+		elseif x < clamp_x_left then
+			x = clamp_x_left
+		end		
+		if y > clamp_y_top then
+			y = clamp_y_top
+		elseif y < clamp_y_bottom then
+			y = clamp_y_bottom
+		end	
+		if self.menu == true then
+			go.animate(camera, 'position', go.PLAYBACK_ONCE_FORWARD, vmath.vector3(x, y, cam.z), go.EASING_INCUBIC, 0.1)
+		elseif Menu == false and InShop == false and not GameOver then
+			go.set_position(vmath.vector3(x, y, cam.z), camera)
+		end	
+	end
+end
